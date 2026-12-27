@@ -1,0 +1,6 @@
+# Throwaway Postgres for development clusters. Production uses a managed database.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - postgres.yaml

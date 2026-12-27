@@ -1,0 +1,9 @@
+management:
+  tracing:
+    sampling:
+      probability: 0.1
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

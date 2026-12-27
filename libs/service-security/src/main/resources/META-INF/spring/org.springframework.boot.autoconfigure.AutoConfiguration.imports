@@ -1,0 +1,2 @@
+com.petcare.security.ActuatorSecurityAutoConfiguration
+com.petcare.security.ResourceServerSecurityAutoConfiguration

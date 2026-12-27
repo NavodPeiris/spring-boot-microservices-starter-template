@@ -1,0 +1,13 @@
+# Applied to every service in every cluster environment. Credentials belong in Secrets, not here.
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+logging:
+  level:
+    com.petcare: INFO
+spring:
+  datasource:
+    hikari:
+      # Per pod. All services share one database, so the total has to stay under its max_connections.
+      maximum-pool-size: 5

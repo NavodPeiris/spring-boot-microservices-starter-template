@@ -1,0 +1,42 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: petcare
+
+resources:
+  - namespace.yaml
+  - ../../base
+  - availability.yaml
+
+components:
+  - ../../components/gateway
+  - ../../components/network-policies
+
+configMapGenerator:
+  - name: petcare-env
+    behavior: merge
+    literals:
+      - SPRING_PROFILES_ACTIVE=prod
+      - AUTH_ISSUER_URI=https://auth.petcare.example.com
+      - AUTH_SIGNING_KEY_LOCATION=file:/etc/petcare/signing-key/private.pem
+      - WEB_REDIRECT_URI=https://app.petcare.example.com/callback
+      # Remove this line to switch tracing off.
+      - MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=http://otel-collector.observability:4318/v1/traces
+
+# CI sets the tags: kustomize edit set image petcare/vets-service=<registry>/vets-service:<sha>
+images:
+  - name: petcare/admin-service
+    newName: ghcr.io/CHANGE-ME/admin-service
+    newTag: CHANGE-ME
+  - name: petcare/ai-service
+    newName: ghcr.io/CHANGE-ME/ai-service
+    newTag: CHANGE-ME
+  - name: petcare/auth-service
+    newName: ghcr.io/CHANGE-ME/auth-service
+    newTag: CHANGE-ME
+  - name: petcare/vets-service
+    newName: ghcr.io/CHANGE-ME/vets-service
+    newTag: CHANGE-ME
+  - name: petcare/visits-service
+    newName: ghcr.io/CHANGE-ME/visits-service
+    newTag: CHANGE-ME

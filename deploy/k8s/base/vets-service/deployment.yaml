@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vets-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          image: petcare/vets-service
+          envFrom:
+            - configMapRef:
+                name: petcare-env
+            - secretRef:
+                name: petcare-shared
+            - secretRef:
+                name: petcare-db

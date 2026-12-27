@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - admin-service
+  - ai-service
+  - auth-service
+  - vets-service
+  - visits-service
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: petcare
+    includeTemplates: true
+
+# The generated name contains a content hash, so changing a value rolls the pods.
+configMapGenerator:
+  - name: petcare-env
+    envs:
+      - petcare.env
+  # Mounted into every pod. The active Spring profile picks application-dev or application-prod.
+  - name: petcare-config
+    files:
+      - config/application.yml
+      - config/application-dev.yml
+      - config/application-prod.yml
+
+patches:
+  - path: deployment-defaults.yaml
+    target:
+      kind: Deployment

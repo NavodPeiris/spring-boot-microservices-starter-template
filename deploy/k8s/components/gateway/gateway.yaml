@@ -1,0 +1,14 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: petcare
+spec:
+  gatewayClassName: CHANGE-ME # the class your controller provides
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.petcare.example.com"
+      tls:
+        certificateRefs:
+          - name: petcare-tls

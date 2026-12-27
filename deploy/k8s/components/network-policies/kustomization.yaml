@@ -1,0 +1,6 @@
+# Ingress is denied unless a rule below allows it. Needs a CNI that enforces NetworkPolicy.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - policies.yaml

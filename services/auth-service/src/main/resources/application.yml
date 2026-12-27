@@ -1,0 +1,77 @@
+server:
+  port: ${SERVER_PORT:8084}
+  shutdown: graceful
+  forward-headers-strategy: framework # TLS ends at the gateway
+
+spring:
+  application:
+    name: auth-service
+  threads:
+    virtual:
+      enabled: true
+  boot:
+    admin:
+      client:
+        url: ${ADMIN_SERVER_URL:http://localhost:8090}
+        username: admin
+        password: ${ADMIN_PASSWORD}
+        instance:
+          service-host-type: ip
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    # The database is shared; this service's tables live in their own schema.
+    hikari:
+      schema: auth
+  flyway:
+    schemas: auth
+  session:
+    jdbc:
+      initialize-schema: never # Flyway owns the schema
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: ${AUTH_ISSUER_URI}
+        client:
+          # Browser app: public client, so PKCE instead of a secret.
+          petcare-web:
+            require-proof-key: true
+            registration:
+              client-id: petcare-web
+              client-authentication-methods: none
+              authorization-grant-types: authorization_code
+              redirect-uris: ${WEB_REDIRECT_URI}
+              scopes: openid,profile
+          # Machine-to-machine example: lets visits-service call vets-service as itself.
+          visits-service:
+            registration:
+              client-id: visits-service
+              client-secret: "{noop}${VISITS_CLIENT_SECRET}"
+              client-authentication-methods: client_secret_basic
+              authorization-grant-types: client_credentials
+              scopes: vets.read
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,loggers,env,threaddump
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  otlp:
+    metrics:
+      export:
+        enabled: false # metrics are scraped by Prometheus
+
+petcare:
+  actuator:
+    password: ${ACTUATOR_PASSWORD}
+  auth:
+    signing-key-location: ${AUTH_SIGNING_KEY_LOCATION:}
+    allow-ephemeral-signing-key: ${AUTH_ALLOW_EPHEMERAL_KEY:false}
+    bootstrap-admin:
+      username: admin
+      password: ${BOOTSTRAP_ADMIN_PASSWORD}

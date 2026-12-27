@@ -1,0 +1,3 @@
+# Developer defaults, active with ./gradlew bootRun and in tests. Never enabled in a cluster.
+ACTUATOR_PASSWORD: actuator-local
+ADMIN_PASSWORD: admin-local

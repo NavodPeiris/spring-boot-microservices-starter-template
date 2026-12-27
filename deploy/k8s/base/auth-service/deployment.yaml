@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          image: petcare/auth-service
+          envFrom:
+            - configMapRef:
+                name: petcare-env
+            - secretRef:
+                name: petcare-shared
+            - secretRef:
+                name: petcare-db
+            - secretRef:
+                name: visits-oauth-client
+            - secretRef:
+                name: auth-bootstrap
+          volumeMounts:
+            - name: signing-key
+              mountPath: /etc/petcare/signing-key
+              readOnly: true
+      volumes:
+        - name: signing-key
+          secret:
+            secretName: auth-signing-key

@@ -1,0 +1,11 @@
+# Developer defaults, active with ./gradlew bootRun and in tests. Never enabled in a cluster.
+DB_URL: jdbc:postgresql://localhost:5432/petcare
+DB_USERNAME: petcare
+DB_PASSWORD: petcare
+AUTH_ISSUER_URI: http://localhost:8084
+AUTH_ALLOW_EPHEMERAL_KEY: true
+VISITS_CLIENT_SECRET: visits-local
+WEB_REDIRECT_URI: http://localhost:3000/callback
+BOOTSTRAP_ADMIN_PASSWORD: admin-local
+ACTUATOR_PASSWORD: actuator-local
+ADMIN_PASSWORD: admin-local

@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-service
+spec:
+  # Registrations are held in memory, so a second replica would show a different list.
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      containers:
+        - name: app
+          image: petcare/admin-service
+          envFrom:
+            - configMapRef:
+                name: petcare-env
+            - secretRef:
+                name: petcare-shared

@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          image: petcare/ai-service
+          envFrom:
+            - configMapRef:
+                name: petcare-env
+            - secretRef:
+                name: petcare-shared
+            - secretRef:
+                name: petcare-db
+            - secretRef:
+                name: ai-provider

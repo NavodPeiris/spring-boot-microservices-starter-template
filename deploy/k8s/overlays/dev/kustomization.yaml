@@ -1,0 +1,73 @@
+# Self-contained development environment: includes Postgres and throwaway credentials.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: petcare-dev
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+components:
+  - ../../components/postgres-dev
+
+configMapGenerator:
+  - name: petcare-env
+    behavior: merge
+    literals:
+      - SPRING_PROFILES_ACTIVE=dev
+      - AUTH_ISSUER_URI=http://auth-service
+      - AUTH_ALLOW_EPHEMERAL_KEY=true
+      - WEB_REDIRECT_URI=http://localhost:3000/callback
+
+# Development only. Real environments create Secrets with these names from a secret manager.
+secretGenerator:
+  - name: petcare-shared
+    literals:
+      - ACTUATOR_PASSWORD=actuator-dev
+      - ADMIN_PASSWORD=admin-dev
+  - name: visits-oauth-client
+    literals:
+      - VISITS_CLIENT_SECRET=visits-dev
+  - name: auth-bootstrap
+    literals:
+      - BOOTSTRAP_ADMIN_PASSWORD=admin-dev
+  - name: ai-provider
+    literals:
+      - OPENROUTER_API_KEY=not-configured
+  - name: petcare-db
+    literals:
+      - DB_URL=jdbc:postgresql://postgres:5432/petcare
+      - DB_USERNAME=petcare
+      - DB_PASSWORD=petcare
+
+patches:
+  # The signing key is generated at startup here, so no key has to exist.
+  - target:
+      kind: Deployment
+      name: auth-service
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: auth-service
+      spec:
+        template:
+          spec:
+            volumes:
+              - name: signing-key
+                secret:
+                  secretName: auth-signing-key
+                  optional: true
+
+images:
+  - name: petcare/admin-service
+    newTag: dev
+  - name: petcare/ai-service
+    newTag: dev
+  - name: petcare/auth-service
+    newTag: dev
+  - name: petcare/vets-service
+    newTag: dev
+  - name: petcare/visits-service
+    newTag: dev

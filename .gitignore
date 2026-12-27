@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+build/
+!**/src/**/build/
+
+.idea/
+*.iml
+.vscode/
+bin/
+
+.env
+*.pem
+*.log
